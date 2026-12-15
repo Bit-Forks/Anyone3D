@@ -10,9 +10,19 @@ I built a pipeline with **GPT-6.3 Astra + Blender** to turn a single portrait in
 
 [![Sam’s 3D head turning through 360° in Blender, smiling and opening his mouth against a white background](media/sam-360.webp)](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4)
 
-**Sam · 360° expression demo** · [Original MP4 · 5 s · 1728 × 972 · 48 fps](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4) · [Sam’s build notes and settings](examples/sam/README.md)
+**Sam · 360° expression demo** · [Original MP4 · 5 s · 1728 × 972 · 48 fps](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4) · [Sam’s build notes](examples/sam/README.md) · [Install](#install)
 
 Sam’s demo includes extra custom expressions. The public skill builds a closed-mouth base with two sliders, `smile` and `jawOpen`. In Blender, open **Object Data Properties → Shape Keys** and set them to `0.4` and `0.2` for a slightly open smile.
+
+## How it works
+
+![Sam workflow from the source portrait to three expressions, the optional Tripo mesh, facial landmarks, mouth geometry and five Blender renders](media/workflow-en.webp)
+
+1. **Generate the sheet with GPT Image.** The agent attaches the portrait to the [expression prompt](references/prompt.md) and asks GPT Image for one 3:1 sheet on white. The head stays front-facing at the same scale, with matching hair, gaze and lighting. Only the expression changes. The agent splits Sam’s 2172 × 724 sheet into three 724 × 724 images, ordered smile, closed mouth and open mouth. It shows you all three and waits for approval. A revised sheet needs a fresh review.
+2. **Choose the starting mesh.** The closed-mouth image sets the resting pose. For this example we reused Sam’s existing textured Tripo GLB. The gray view shows the same mesh with its textures hidden. You can also supply your own GLB, [request a Tripo model](references/tripo.md) with separate upload and billing consent, or build a local approximation.
+3. **Fit and rig the head.** The agent [marks the eyes, nose, lips and chin](examples/sam/points.json) on the reference images and the scan. Blender aligns the mesh, separates the lips and builds the teeth, gums and tongue. The agent compares each pass against the three expressions and checks the silhouette at 35° and 90° before refining the fit.
+
+Open `Head.blend` to try the controls. For the [Sam example](examples/sam/README.md), we reopened the saved file and tested seven combinations of `smile` and `jawOpen`. No triangles flipped in any of those poses.
 
 ## Install
 
@@ -39,13 +49,9 @@ closed-mouth view as the default and help me choose a starting mesh. Deliver an
 editable .blend and five review renders.
 ```
 
-Every new portrait starts with one sheet generated from the [required prompt](references/prompt.md). The agent splits it into three images and waits for your approval. The middle image is the neutral base. If the agent has no image tool, use the supplied prompt in your generator and return the sheet for review.
+The agent uses GPT Image through its host’s image tool. If that tool is unavailable, the agent gives you `prompt.txt`. Attach your portrait to that prompt in GPT Image and return the resulting sheet for splitting and review.
 
-After review, choose a starting mesh.
-
-- **Your own GLB** follows the Sam workflow. Supply a static, textured head with relaxed, closed lips and enough mesh density around the mouth.
-- **[Tripo](references/tripo.md)** can generate a starting mesh from the approved closed-mouth image. Uploading the image and incurring charges require separate approval.
-- **Local approximation** uses `--local` to estimate head volume from the image for an offline expression preview.
+For the GLB route, use a static, textured head with relaxed, closed lips and enough mesh density around the mouth. See the [fitting guide](references/fitting.md) for orientation and landmarks. For a dense single-mesh scan, optionally install Node.js 22+, run `npm ci --ignore-scripts` and add `--reduce 520000` to the inspection command. For an offline preview without a GLB, ask for the local approximation.
 
 ## Try it offline
 
@@ -58,16 +64,3 @@ python tests/smoke.py --scan --keep ../head-demo
 The test draws a synthetic portrait, checks that unapproved jobs stop, splits the sheet and builds a local head. It then exports and reimports a textured GLB, fits expressions, checks the mouth geometry and triangle orientation, renders five views and reopens the saved file. Only the synthetic sample gets automatic approval.
 
 Open `../head-demo/test job/scanDemo/compare.html` to compare the results or try the sliders in `Head.blend` in the same directory. Omit `--keep ../head-demo` for a temporary run.
-
-## How it works
-
-| Stage | What happens | Output |
-| --- | --- | --- |
-| References | The agent generates a sheet. The scripts correct EXIF orientation and split it into three images. | `prompt.txt`, `sheet.png`, `references/*.png` |
-| Approval | You review likeness, expressions and the default image. The agent records your decision. | `review.html`, `approval.json` |
-| Starting mesh | Import a static GLB, use an approved Tripo result or estimate the head locally. | `scan.png` and `scan.blend` for a GLB |
-| Fitting | The agent marks image landmarks, aligns the eyes and adjusts the silhouette, nose, lips and chin. | `points.json`, `landmarks.html` |
-| Expressions | Blender splits the lip seam along mesh edges and moves the mouth lining, teeth, gums and tongue with the jaw. | Closed-mouth base, `smile`, `jawOpen` |
-| Review | Compare three front views and two side angles at 35° and 90°. Refine the fit and save a new version. | `Head.blend`, `compare.html`, `metrics.json`, `reopened.json` |
-
-For best results use a GLB with base color, normal and roughness maps. Check orientation and lip landmarks with the [fitting guide](references/fitting.md). To simplify a **single-mesh** Tripo scan with millions of triangles, install Node.js 22+, run `npm ci --ignore-scripts` in the repository and add `--reduce 520000` to the inspection command. All other steps work without Node.js.

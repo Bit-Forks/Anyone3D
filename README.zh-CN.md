@@ -10,9 +10,19 @@
 
 [![Sam 的 Blender 头模在白底下旋转 360°，展示微笑、张口和其他表情](media/sam-360.webp)](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4)
 
-**Sam · 360° 表情演示** · [原始 MP4 · 5 秒 · 1728 × 972 · 48 fps](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4) · [查看 Sam 的制作参数](examples/sam/README.md)
+**Sam · 360° 表情演示** · [原始 MP4 · 5 秒 · 1728 × 972 · 48 fps](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4) · [Sam 制作记录（英文）](examples/sam/README.md) · [安装](#安装)
 
 视频里的 Sam 还带有单独制作的表情。公开版技能以闭嘴为基形，提供 `smile` 和 `jawOpen` 两个滑杆。在 Blender 的「物体数据属性 → 形态键」中，把两者分别设为 `0.4` 和 `0.2`，就能看到微微张嘴的笑容。
+
+## 从一张照片到 Blender 头模
+
+![Sam 制作流程，从原始照片、白底三联图、可选的 Tripo 初模，到五官标点、口腔建模和五张 Blender 验收图](media/workflow-zh.webp)
+
+1. **用 GPT Image 生成三联图。** Agent 把原照作为参考图，连同[指定提示词](references/prompt.md)一起交给 GPT Image，生成一张 3:1 的白底正面图。三个头部的大小、发型、视线和光照保持一致，只改变表情。接着，Agent 把 Sam 的 2172 × 724 像素三联图从左到右切成微笑、闭嘴、张口三张图，每张 724 × 724 像素，逐张展示给你。三张都确认后才进入下一步，换图需要重新审核。
+2. **用闭嘴图确定初模。** 中间这张决定头模放松时的样子。Sam 示例复用了已有的 Tripo GLB，图中的白模和带纹理的头模是同一个网格。你也可以自备 GLB、单独确认上传及可能产生的费用后[使用 Tripo](references/tripo.md)，或先在本地生成粗模。
+3. **在 Blender 中拟合五官、制作表情。** Agent 在参考图和初模上[标出眼睛、鼻尖、唇线和下巴](examples/sam/points.json)。Blender 对齐网格，沿唇缝分开上下唇，再建立牙齿、牙龈和舌头。每轮都用三张正面图核对表情，再看 35° 斜侧和 90° 正侧的轮廓，按差异继续修形。
+
+打开 `Head.blend` 就能调节表情。[Sam 示例](examples/sam/README.md)重新打开文件后，复测了 `smile` 和 `jawOpen` 的七种组合，均未检测到三角面翻转。
 
 ## 安装
 
@@ -34,13 +44,9 @@ python -m pip install -r requirements.txt
 $anyone3d 按这张照片做一个 Blender 头模。先给我看微笑、闭嘴、张口三张白底正面图，等我确认。确认后用闭嘴图作为默认表情，和我确定起始模型。最后交付可调表情的 .blend 和五张验收图。
 ```
 
-每张新照片都要先用[指定提示词](references/prompt.md)生成一张三联图。Agent 将它拆成三张独立图片，等你审核通过后，才用中间的闭嘴图作为初模参考。如果 Agent 没有出图工具，可将它提供的提示词和原照交给自己的图像工具，再把生成的三联图交回审核。
+Agent 通过当前环境的图像工具调用 GPT Image。如果当前环境没有该工具，Agent 会给你 `prompt.txt`。把提示词和原照一起交给 GPT Image，再把生成的三联图交回切分和审核。
 
-审核通过后，选择起始模型。
-
-- **自备 GLB**。Sam 使用这条路线。提供带纹理、嘴唇自然合拢的静态头模，尽量保留唇部网格密度。
-- **[Tripo](references/tripo.md)**。可将闭嘴图交给 Tripo 生成起始模型。上传及可能产生的费用需要另行确认。
-- **本地粗模**。只有一张照片时，可先用 `--local` 估算头部体积，离线预演表情。
+自备 GLB 时，建议选择带纹理、嘴唇自然合拢、唇部网格足够密的静态头模。按[拟合指南](references/fitting.md)检查方向与标点。对于面数很高的单网格扫描件，可选装 Node.js 22+，运行 `npm ci --ignore-scripts`，再给检查命令加上 `--reduce 520000`。没有 GLB 时，可以让 Agent 先在本地做粗模预演。
 
 ## 快速自测
 
@@ -51,16 +57,3 @@ python tests/smoke.py --scan --keep ../head-demo
 ```
 
 测试使用程序画出的几何头像，检查未批准任务被拦截、三格切割、本地头壳、带纹理 GLB 的导出与重新导入、表情拟合、口腔联动、五张渲染、三角形翻面与保存后重新打开。只有测试刚创建的合成样本会自动通过审核。打开 `../head-demo/test job/scanDemo/compare.html` 查看对照，或打开同目录的 `Head.blend` 试滑杆。去掉 `--keep ../head-demo` 可在临时目录运行。
-
-## 工作方式
-
-| 阶段 | 由谁完成 | 产物 |
-| --- | --- | --- |
-| 参考图 | Agent 用宿主图像工具生成，脚本纠正 EXIF、按像素分格 | `prompt.txt`、`sheet.png`、`references/*.png` |
-| 审核 | 用户确认身份、表情与默认图，Agent 记录本次摘要 | `review.html`、`approval.json` |
-| 起始几何 | 自备静态头部 GLB、经用户另行同意的 Tripo，或本地估算 | GLB 路径会得到 `scan.png` 和 `scan.blend` |
-| 标定 | Agent 看图写像素标点，按眼线对齐，再局部修正轮廓、鼻、嘴和下巴 | `points.json`、`landmarks.html` |
-| 表情 | 沿网格边分开唇缝，建立内衬、牙弓、牙龈和舌的联动 | 闭嘴基形、`smile`、`jawOpen` |
-| 复核 | 比对三张正面图、35° 和 90° 侧视，调整参数后以新版本输出 | `Head.blend`、`compare.html`、`metrics.json`、`reopened.json` |
-
-建议使用带底色、法线和粗糙度数据的 GLB。参阅[拟合指南](references/fitting.md)检查模型朝向、唇线和标点。对于数百万面的**单网格** Tripo 模型，可选装 Node.js 22+ 并在仓库执行 `npm ci --ignore-scripts`，再给 inspect 加 `--reduce 520000`。其余流程不依赖 Node.js。
