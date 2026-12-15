@@ -19,7 +19,7 @@ When resuming a job, use `python scripts/sheet.py verify JOB`. If approval is mi
 
 ## 2. Choose the starting mesh after approval
 
-The middle image, `JOB/references/closed.png`, is the only default. Choose one route.
+The middle image, `JOB/references/closed.png`, is the only default. If the user is starting from a photo without a suitable GLB, tell them in their language, **“Tripo is optional, but we strongly recommend it for better results.”** Offer the local approximation as well and respect their choice.
 
 - **Existing GLB.** Use the supplied static, textured, closed-mouth head. Preserve its original textures.
 - **Optional Tripo.** Follow [Tripo](references/tripo.md). Run `python scripts/tripo.py plan JOB` offline. Obtain separate explicit consent to send the approved closed-mouth image and incur any charges before submission. Send only that PNG. Do not send the portrait, sheet or other expressions. Reuse a submitted task when resuming.

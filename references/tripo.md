@@ -2,7 +2,7 @@
 
 Follow the [skill workflow](../SKILL.md) first. For each new portrait, use `JOB/prompt.txt` to generate one sheet. Split it from left to right into **smile, closed mouth, open mouth**. Show all three images and wait for explicit approval of the current revision with the closed mouth as the default.
 
-After approval, use an existing GLB of the subject if available. Tripo can supply the initial geometry and materials. Blender still handles [fitting, the lip seam and expressions](fitting.md).
+After approval, use an existing GLB of the subject if available. If you only have a photo, **Tripo is optional, but we strongly recommend it for better results.** Tripo can supply the initial geometry and materials. Blender still handles [fitting, the lip seam and expressions](fitting.md).
 
 ## Confirm the upload
 
