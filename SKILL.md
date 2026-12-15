@@ -1,30 +1,38 @@
 ---
 name: anyone3d
-description: "Turn a face image into a reviewable smile, closed-mouth and open-mouth sheet, then build an editable Blender head with shape keys. Use for portrait-to-3D, Blender facial expression rigs, Sam-style Tripo head fitting, 人脸转三维头模、表情三联图、带口腔的 Blender 头模。"
+description: "Turn a face image into an editable Blender head. Use for portrait-to-3D requests, expression reference sheets, Blender facial shape keys, or fitting a textured Tripo head like the Sam example. Requires review of the three expressions before any 3D work."
 ---
 
 # Anyone3D
 
-用用户提供的单人脸图做可编辑的三维头模。每个角色单独建任务目录。以下命令从技能安装目录运行，`JOB` 代表项目工作区内的绝对路径。用实际路径替换命令中的大写参数，路径带空格时加引号。对话使用用户的语言。
+Follow the three stages below in order for each new portrait. Use the user's language in chat. Run commands from the installed skill directory. Replace `JOB` with a new absolute directory outside the repository and quote paths containing spaces. See [installation](README.md#install) for prerequisites.
 
-## 先出图，等审核
+## 1. Generate one sheet, split it and wait for approval
 
-用户已提供合格的三联图或三张独立表情图时，完成 init 后跳过生成，直接进入步骤 2。若只有三张独立图，用闭嘴图作 init 的输入。恢复待审核任务时重新展示当前版本，并用 `python scripts/sheet.py revision JOB` 取回摘要。
+1. Inspect the portrait and identify the intended person. Run `python scripts/sheet.py init JOB --image INPUT`. Use the [required prompt](references/prompt.md) exactly as rendered in `JOB/prompt.txt`, with `JOB/input.png` attached to the host's image tool. Save its single 3:1 output to `JOB/candidate.png`. A supplied mesh or separate expression images never waive this stage.
+2. Require three equal, white-background, front-facing views of the same head. From left to right they must show **smile, relaxed closed mouth, open mouth**. If no image tool is available, give the user the rendered prompt and wait for the resulting sheet. Never copy the portrait into three slots or use the test fixture for a real job.
+3. Run `python scripts/sheet.py split JOB --sheet JOB/candidate.png`. Keep the revision printed by this command. For misaligned gutters use `--cuts X1 X2`. Inspect each crop for clipped hair, ears or chin, identity drift, mismatched scale or eye height, turned heads, text and incorrect expressions. Regenerate and split again if needed.
+4. **Show all three separate images in the chat**, in order, from `JOB/references/smile.png`, `closed.png` and `open.png`. Link `JOB/review.html`. Ask the user to approve the three images together with the middle image as the neutral base, or to specify revisions. **Stop here and wait for the user's reply.** A request to build the model, an earlier approval or silence does not approve these images.
+5. Only after explicit approval of the displayed set, run `python scripts/sheet.py approve JOB --default closed --revision SHA256` with the revision from step 3. Confirm with `python scripts/sheet.py verify JOB`. Every new split requires a new review.
 
-1. 看原图，确认目标人物。运行 `python scripts/sheet.py init JOB --image INPUT`。缺 Pillow 时按 [启动说明](README.md) 准备环境。读取生成的 `JOB/prompt.txt`，将 `JOB/input.png` 作为参考附件交给当前环境的图像生成或编辑工具，输出到 `JOB/candidate.png`。保持同一身份、正面、等大、纯白底，顺序固定为微笑、自然闭嘴、张口。没有可用图像工具时，交付提示词，请用户提供生成图，也可直接接收已有三联图。严禁把原图复制三次充当三个表情。
-2. 运行 `python scripts/sheet.py split JOB --sheet JOB/candidate.png`。检查每格发顶、耳朵、下巴、唇形与眼位，排除侧面、换脸、串格和文字。边界偏移可加 `--cuts X1 X2`。已有三张独立图时改用 `split JOB --smile A --closed B --open C`。若候选质量有问题，先修正并重新切分。
-3. 在聊天中展示三张独立图、链接 `JOB/review.html`，说明推荐闭嘴图作为初模，询问是否通过及默认图。**停在这里等用户审核**。重做任一格后要重新展示。仅在用户明确认可当前三张图之后，使用本次 split 返回的摘要运行 `python scripts/sheet.py approve JOB --default closed --revision SHA256`。按用户决定选择 closed、smile 或 open。恢复之前的任务先运行 `python scripts/sheet.py verify JOB`。
+When resuming a job, use `python scripts/sheet.py verify JOB`. If approval is missing or stale, use `python scripts/sheet.py revision JOB` to recover the current revision, show all three images again and wait. If the revision check fails, rebuild the sheet and repeat the review. Never invent an approval or edit the review records.
 
-## 审核后选择起点
+## 2. Choose the starting mesh after approval
 
-- 优先使用用户已有的静态带纹理头部 GLB。运行 `python scripts/run.py inspect JOB --mesh MODEL.glb`。对数百万面的原始 Tripo 扫描件，可在技能目录执行 `npm ci --ignore-scripts` 后给 inspect 添加 `--reduce 520000`。
-- 用户希望用 Tripo 时，按 [Tripo 步骤](references/tripo.md) 先离线 plan。单独取得用户对发送所选人脸和可能计费的明确同意，才可上传。只交付选中的单张 PNG。收到初模后再 inspect。自动唇缝要求初模双唇相接。若选了张口图，先说明初模需要在 Blender 中闭合唇缘或另选闭嘴初模。
-- 没有 GLB 且不使用 Tripo 时，走本地粗模。跳过 inspect，在 build 添加 `--local`。说明颅深、耳廓、背面和头发是估算，适合快速预演。
+The middle image, `JOB/references/closed.png`, is the only default. Choose one route.
 
-## 拟合、复测与交付
+- **Existing GLB.** Use the supplied static, textured, closed-mouth head. Preserve its original textures.
+- **Optional Tripo.** Follow [Tripo](references/tripo.md). Run `python scripts/tripo.py plan JOB` offline. Obtain separate explicit consent to send the approved closed-mouth image and incur any charges before submission. Send only that PNG. Do not send the portrait, sheet or other expressions. Reuse a submitted task when resuming.
+- **Local approximation.** If there is no GLB and the user chooses to skip Tripo, explain the estimated depth, ears, hair and back of the head. Skip mesh inspection and add `--local` to every build.
 
-1. 阅读 [标点与修形](references/fitting.md)。由你看图测量，写入 `JOB/points.json`。有扫描件时同时标注 `JOB/scan.png`。按各自原始分辨率取点，不得移用 Sam 的坐标。运行 `python scripts/marks.py JOB` 并核对标点。
-2. 运行 `python scripts/run.py build JOB --version v01 --size 512 --samples 4`，检查 `JOB/v01/compare.html`、五张 PNG 和 `metrics.json`。比较侧脸、发际线、眼鼻、唇缝和口腔。根据偏差增补对应点或调整参数，用新版本号重建。发现翻面、穿模或明显身份漂移时先修复。
-3. 用选定参数和新版本号输出最终稿，例如 `python scripts/run.py build JOB --version final --size 1024 --samples 24`。本地粗模每次构建都加 `--local`。再次运行 `python scripts/run.py verify JOB --version final`。交付打包纹理的 `Head.blend`、三表情、斜侧与侧面图、对照页和验收记录。说明模型的数据属性 → 形态键中两个滑杆归零为闭嘴，`smile` 微笑、`jawOpen` 张口，建议两项之和不超过 1。
+For either GLB route run `python scripts/run.py inspect JOB --mesh MODEL.glb`. Examine `JOB/scan.png` for orientation and touching lips. Correct the mesh or orientation before fitting. For a dense single-mesh Tripo scan, optionally run `npm ci --ignore-scripts` and add `--reduce 520000` to the inspection command.
 
-保留原始素材、每版参数和审核状态。不得将用户素材或密钥加入仓库。另见 [Sam 例子](examples/sam/README.md)。
+## 3. Fit, refine and verify the Blender head
+
+1. Follow the [fitting guide](references/fitting.md). Mark the eyes, nose, lips, chin and open-mouth gap at the native pixel dimensions of each reference. Include the scan landmarks when using a GLB. Write `JOB/points.json`, run `python scripts/marks.py JOB` and inspect `JOB/landmarks.html`. Measure each subject independently. [Sam's settings](examples/sam/README.md) illustrate the format.
+2. Run `python scripts/run.py build JOB --version v01 --size 512 --samples 4`. Inspect `JOB/v01/compare.html`, the five renders and `metrics.json`. Check the three front expressions against their references. Examine the 35° and 90° views for silhouette, nose, jaw and hairline. Check the lip seam, teeth, tongue and jaw at intermediate slider values.
+3. Correct misplaced marks, mesh intersections, flipped triangles and likeness errors. Rebuild under a new version for each adjustment. Compare each pass to the approved images and the preceding version. Keep the best fit and preserve earlier versions.
+4. Render the chosen fit with `python scripts/run.py build JOB --version final --size 1024 --samples 24`. Run `python scripts/run.py verify JOB --version final`. Check the reopened model and `reopened.json` before delivery. Use a fresh version name if `final` already exists.
+5. Deliver the packed `Head.blend`, three expression renders, two side views, `compare.html`, `metrics.json` and `reopened.json`. Show how to use **Object Data Properties → Shape Keys**. Both controls at zero give the closed-mouth base. Blend `smile` and `jawOpen` with a combined value up to 1.
+
+Keep original files and approvals with the job. Keep personal images, generated models and credentials out of the repository.

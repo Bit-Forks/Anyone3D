@@ -8,12 +8,14 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import secrets
 import tempfile
 
 
 POSES = ("smile", "closed", "open")
-LABELS = ("微笑", "闭嘴", "张口")
+LABELS = ("Smile", "Closed mouth · default", "Open mouth")
 IMAGES = ("input.png", "sheet.png", *(f"references/{key}.png" for key in POSES))
+INPUTS = ("input.png", "prompt.txt")
 PROMPT = Path(__file__).absolute().parents[1] / "references" / "prompt.md"
 
 
@@ -55,28 +57,23 @@ def init(job, image):
     return job / "prompt.txt"
 
 
-def _prepare(sheet, cuts, individual):
+def _prepare(sheet, cuts, portrait):
     from PIL import Image
 
-    if sheet:
-        if any(individual):
-            raise ValueError("Use --sheet or three individual images, not both.")
-        strip = _rgb(sheet)
-        width, height = strip.size
-        left, right = cuts or (round(width / 3), round(2 * width / 3))
-        if not (0 < left < right < width):
-            raise ValueError(f"Invalid cuts. Require 0 < X1 < X2 < {width}.")
-        edges = (0, left, right, width)
-        return strip, [strip.crop((a, 0, b, height)) for a, b in zip(edges, edges[1:])]
-    if cuts or not all(individual):
-        raise ValueError("Use --sheet FILE [--cuts X1 X2] or supply --smile, --closed and --open.")
-    panels = [_rgb(path) for path in individual]
-    height = max(part.height for part in panels)
-    strip = Image.new("RGB", (sum(part.width for part in panels), height), "white")
-    x = 0
-    for part in panels:
-        strip.paste(part, (x, (height - part.height) // 2))
-        x += part.width
+    strip = _rgb(sheet)
+    width, height = strip.size
+    if width <= height:
+        raise ValueError("Provide one horizontal sheet with a smile, a closed mouth and an open mouth.")
+    with Image.open(portrait) as source:
+        if source.size == strip.size and source.tobytes() == strip.tobytes():
+            raise ValueError("Generate the expression sheet first. The source portrait cannot be the sheet.")
+    left, right = cuts or (round(width / 3), round(2 * width / 3))
+    if not (0 < left < right < width):
+        raise ValueError(f"Invalid cuts. Require 0 < X1 < X2 < {width}.")
+    edges = (0, left, right, width)
+    panels = [strip.crop((a, 0, b, height)) for a, b in zip(edges, edges[1:])]
+    if panels[0] == panels[1] or panels[1] == panels[2] or panels[0] == panels[2]:
+        raise ValueError("Duplicate panels. Generate three distinct expressions before review.")
     return strip, panels
 
 
@@ -90,9 +87,9 @@ def _page(hashes, panels):
         for name, label, image in zip(IMAGES[2:], LABELS, panels)
     )
     return f"""<!doctype html>
-<html lang="zh-CN"><meta charset="utf-8">
+<html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>头模参考图审核</title>
+<title>Review the expression references</title>
 <style>
 body{{font:16px/1.6 system-ui,sans-serif;color:#172b31;background:#edf2f2;
       max-width:1280px;margin:auto;padding:3vw}}
@@ -109,29 +106,31 @@ span{{float:right;font-size:14px;font-weight:400;color:#485d61}}
 summary{{cursor:pointer;margin:18px 0;color:#12645e}}
 @media(max-width:700px){{main{{grid-template-columns:1fr}}header{{gap:10px}}header img{{width:72px}}}}
 </style>
-<header>{preview("input.png", "输入原图")}<div>
-<h1>头模参考图审核</h1>
-<p>请与原图核对脸型、五官、发型和配饰。检查三张图是否都为正面，眼位和头部尺寸是否一致。</p>
+<header>{preview("input.png", "Source portrait")}<div>
+<h1>Review the expression references</h1>
+<p>Compare the face, hair and accessories with the portrait. Check that all three views face forward with matching eye levels and head sizes.</p>
 </div></header>
 <main>{cards}</main>
-<p>点击图片可查看原尺寸。请在对话里确认是否通过，并选出用于初始头模的一张。建议选自然闭嘴。若有问题，请指出表情和需要调整的细节。</p>
-<p>审核只确认这组参考图。上传到 Tripo 需单独确认。</p>
-<details><summary>查看完整三联图</summary>{preview("sheet.png", "完整表情三联图")}</details>
+<p>Click an image to inspect it at full size. In chat, approve all three expressions together or describe which ones need changes.</p>
+<p>The closed-mouth view is the starting reference. Uploading it to Tripo requires separate consent.</p>
+<details><summary>View the full sheet</summary>{preview("sheet.png", "Expression sheet")}</details>
+<small>Review ID {secrets.token_hex(8)}</small>
 </html>"""
 
 
-def split(job, *, sheet=None, cuts=None, smile=None, closed=None, open=None):
+def split(job, *, sheet, cuts=None):
     job = Path(job).absolute()
-    if not (job / "input.png").is_file():
+    if not all((job / name).is_file() for name in INPUTS):
         raise ValueError("Run init first.")
-    strip, panels = _prepare(sheet, cuts, (smile, closed, open))
+    strip, panels = _prepare(sheet, cuts, job / "input.png")
     # Decode and stage the entire set before invalidating a previous approval.
     with tempfile.TemporaryDirectory(dir=job) as tmp:
         temp = Path(tmp)
         (temp / "references").mkdir()
         for name, image in zip(IMAGES[1:], (strip, *panels)):
             image.save(temp / name)
-        hashes = {name: _hash((job if name == "input.png" else temp) / name) for name in IMAGES}
+        hashes = {name: _hash(job / name) for name in INPUTS}
+        hashes.update({name: _hash(temp / name) for name in IMAGES[1:]})
         (temp / "review.html").write_text(_page(hashes, panels), encoding="utf-8")
         hashes["review.html"] = _hash(temp / "review.html")
         _write(temp / "review.json", hashes)
@@ -145,7 +144,7 @@ def split(job, *, sheet=None, cuts=None, smile=None, closed=None, open=None):
 def _revision(job):
     try:
         expected = (job / "review.json").read_bytes()
-        actual = {name: _hash(job / name) for name in (*IMAGES, "review.html")}
+        actual = {name: _hash(job / name) for name in (*IMAGES, "prompt.txt", "review.html")}
         if actual == json.loads(expected):
             return hashlib.sha256(expected).hexdigest()
     except (OSError, ValueError):
@@ -153,12 +152,14 @@ def _revision(job):
     raise ValueError("Missing or edited references. Run split again and review the new images.")
 
 
-def approve(job, default, revision=None):
+def approve(job, default, revision):
     """Record an explicit user decision after showing all three images."""
     job = Path(job).absolute()
     current = _revision(job)
-    if default not in POSES or (revision is not None and current != revision):
-        raise ValueError("Unknown default or stale review. Confirm the current set with the user.")
+    if default != "closed":
+        raise ValueError("Only the closed-mouth panel can be the default.")
+    if current != revision:
+        raise ValueError("Stale review. Show the current images and request approval again.")
     _write(job / "approval.json", {"default": default, "review_sha256": current,
                                   "image_sha256": _hash(job / "references" / f"{default}.png")})
     return require_approval(job)
@@ -170,7 +171,7 @@ def require_approval(job):
     try:
         decision = json.loads((job / "approval.json").read_bytes())
         default = decision["default"]
-        if default in POSES and decision["review_sha256"] == _revision(job):
+        if default == "closed" and decision["review_sha256"] == _revision(job):
             path = job / "references" / f"{default}.png"
             if decision["image_sha256"] == _hash(path):
                 return path
@@ -188,20 +189,18 @@ def main():
         if name == "init":
             parser.add_argument("--image", required=True, type=Path)
         elif name == "split":
-            parser.add_argument("--sheet", type=Path)
+            parser.add_argument("--sheet", type=Path, required=True,
+                                help="One horizontal expression sheet ordered smile, closed, open")
             parser.add_argument("--cuts", type=int, nargs=2, metavar=("X1", "X2"))
-            for pose in POSES:
-                parser.add_argument("--" + pose, type=Path)
         elif name == "approve":
-            parser.add_argument("--default", required=True, choices=POSES)
+            parser.add_argument("--default", required=True, choices=("closed",))
             parser.add_argument("--revision", required=True, help="SHA-256 from split for the reviewed set")
     args = cli.parse_args()
     try:
         if args.action == "init":
             print(init(args.job, args.image))
         elif args.action == "split":
-            revision = split(args.job, sheet=args.sheet, cuts=args.cuts,
-                             smile=args.smile, closed=args.closed, open=args.open)
+            revision = split(args.job, sheet=args.sheet, cuts=args.cuts)
             print((args.job / "review.html").absolute())
             print(f"Awaiting user review  {revision}")
         elif args.action == "revision":

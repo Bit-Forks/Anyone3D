@@ -1,9 +1,13 @@
-严格参考{{String1}}上传图的原生美术风格与核心质感，生成一张精确作为视频大模型“视觉真值（Ground Truth）”的次世代影视级写实渲染。背景为纯白无阴影的工业级白底。
+Follow the original art style and defining textures of the uploaded image {{String1}} closely. Create a next-generation, cinematic photorealistic render that can serve as precise visual ground truth for a video model. Use a seamless, pure white studio background without cast shadows.
 
-特写必须极其清晰地完美还原参考图人物的面部骨相特征、五官细节、特定的发型结构以及微毛孔级 SSS 次表面散射。
+Make each close-up exceptionally sharp. Preserve the subject's facial bone structure, individual features, distinctive hairstyle and fine skin detail down to the pores, with natural subsurface scattering (SSS).
 
-从左到右依次是不同的表情，完全正视图，只需要头模，移除身子。左格微笑，中格自然闭嘴、双唇轻合，右格嘴巴张开、下颌自然下移，口腔和牙齿结构合理。
+Return ONE horizontal 3:1 expression sheet. Arrange three equal square panels edge to edge. Show only the same person's head in a straight-on front view in every panel. Use this exact left-to-right order.
 
-生成一张宽高比为 3∶1 的横向三联图，三个等宽方格无缝并排。每格只有同一人物的一个完整头部，发顶、双耳和下巴不裁切，下巴下方只保留很短的颈根。不要肩膀、躯干、道具、文字、水印或分隔线。
+1. Smile naturally, lifting the mouth corners and cheeks.
+2. Close the mouth with relaxed lips gently touching. This is the neutral reference.
+3. Open the mouth with the jaw lowered naturally and a plausible oral cavity and teeth.
 
-三格的头部尺寸、瞳孔高度和位置、正视角度、视线、发际线、发丝走向、肤色、配饰和照明一致。只改变表情所需的嘴角、唇形、下颌和面颊，不改年龄、身份、鼻形或脸宽。禁止出现侧脸或三视图。各头部在格内居中，左右留适当白边，便于沿三等分线裁切。
+Keep the entire head in each panel, including the hair, both ears and chin. Leave only a short neck base. Omit the body, shoulders, props, text, watermarks and panel dividers. Center each head with enough white space on both sides to split the sheet into thirds.
+
+Match head size, pupil height, gaze, frontal angle, hairline, strand direction, skin tone, accessories and lighting across all three panels. Change only the mouth corners, lips, jaw and cheeks as required by each expression. Preserve identity, age, nose shape and face width. All three views must face the camera directly.

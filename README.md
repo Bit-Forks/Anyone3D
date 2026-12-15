@@ -10,7 +10,7 @@ I built a pipeline with **GPT-6.3 Astra + Blender** to turn a single portrait in
 
 [![Sam’s 3D head turning through 360° in Blender, smiling and opening his mouth against a white background](media/sam-360.webp)](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4)
 
-**Sam · 360° expression demo** · [Original MP4 · 5 s · 1728 × 972 · 48 fps](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4) · [Sam’s build notes and settings (中文)](examples/sam/README.md)
+**Sam · 360° expression demo** · [Original MP4 · 5 s · 1728 × 972 · 48 fps](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4) · [Sam’s build notes and settings](examples/sam/README.md)
 
 Sam’s demo includes extra custom expressions. The public skill builds a closed-mouth base with two sliders, `smile` and `jawOpen`. In Blender, open **Object Data Properties → Shape Keys** and set them to `0.4` and `0.2` for a slightly open smile.
 
@@ -39,7 +39,7 @@ closed-mouth view as the default and help me choose a starting mesh. Deliver an
 editable .blend and five review renders.
 ```
 
-Your agent’s image tool prepares the sheet. You can also use the [reference prompt](references/prompt.md) with your own generator or supply an existing sheet for splitting and review. The skill has no dependency on a specific GPT version.
+Every new portrait starts with one sheet generated from the [required prompt](references/prompt.md). The agent splits it into three images and waits for your approval. The middle image is the neutral base. If the agent has no image tool, use the supplied prompt in your generator and return the sheet for review.
 
 After review, choose a starting mesh.
 
@@ -71,15 +71,3 @@ Open `../head-demo/test job/scanDemo/compare.html` to compare the results or try
 | Review | Compare three front views and two side angles at 35° and 90°. Refine the fit and save a new version. | `Head.blend`, `compare.html`, `metrics.json`, `reopened.json` |
 
 For best results use a GLB with base color, normal and roughness maps. Check orientation and lip landmarks with the [fitting guide](references/fitting.md). To simplify a **single-mesh** Tripo scan with millions of triangles, install Node.js 22+, run `npm ci --ignore-scripts` in the repository and add `--reduce 520000` to the inspection command. All other steps work without Node.js.
-
-## What to expect
-
-Each slider runs from `0` to `1`. Keep their sum at or below `1` when blending. The skill works best on front-facing portraits with human proportions. The scan retains its original hair and eyes, with no separate strand simulation or eye rig.
-
-One photo leaves depth, the back of the head, ears and hidden hair uncertain. Generated expressions can drift in likeness, and landmark placement depends on the agent or artist. “Ground truth” here means the appearance you approved. Hidden surfaces and dental anatomy are estimates.
-
-## Privacy and license
-
-Keep jobs outside the repository. Use images you have permission to process and keep photos, models, API keys and job files out of commits. Your image tool handles reference generation under its own data policy. The Python scripts can run locally except for optional Tripo requests. The GLB workflow packs reference images and scan textures into `Head.blend`. Check the file before sharing it.
-
-The code and documentation use the [MIT License](LICENSE). The Sam video and its WebP preview are for demonstration only and are excluded from the MIT license. The repository includes Sam’s example settings. Source portraits and character models are omitted.

@@ -1,4 +1,4 @@
 interface:
   display_name: "Anyone3D"
-  short_description: "从人脸参考图制作可审核的表情三联图和可编辑的 Blender 三维头模"
-  default_prompt: "使用 $anyone3d 把这张人脸参考图制作成可编辑表情的 Blender 头模，先给我审核三联图。"
+  short_description: "Turn a portrait into an editable Blender head"
+  default_prompt: "Use $anyone3d to generate a smile, closed-mouth and open-mouth sheet from my portrait. Split the sheet and show me all three images for approval before building the Blender head."

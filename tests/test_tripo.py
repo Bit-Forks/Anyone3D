@@ -48,8 +48,14 @@ class TripoTests(unittest.TestCase):
         panel.putpixel((2, 1), (52, 72, 82))
         panel.save(image)
         sheet.init(self.job, image)
-        sheet.split(self.job, sheet=image)
-        self.path = sheet.approve(self.job, "closed")
+        strip = Image.new("RGB", (9, 3), "white")
+        strip.paste(panel, (3, 0))
+        strip.paste("blue", (6, 0, 9, 3))
+        candidate = self.job / "candidate.png"
+        strip.save(candidate)
+        revision = sheet.split(self.job, sheet=candidate)
+        self.path = sheet.approve(self.job, "closed", revision)
+        self.assertEqual(self.path, self.job / "references" / "closed.png")
         self.digest = hashlib.sha256(self.path.read_bytes()).hexdigest()
         self.key = "not-a-real-key"
         env = patch.dict(tripo.os.environ, TRIPO_API_KEY=self.key)
@@ -82,6 +88,18 @@ class TripoTests(unittest.TestCase):
         (self.job / "references" / "open.png").write_bytes(b"changed")
         with self.assertRaisesRegex(tripo.TripoError, "approval"):
             tripo.submit(self.job, self.digest)
+        self.web.assert_not_called()
+        self.assertFalse(self.jobfile.exists())
+
+    def test_altered_default_rejected_even_with_matching_image_hash(self):
+        approval = self.job / "approval.json"
+        decision = json.loads(approval.read_bytes())
+        other = self.job / "references" / "open.png"
+        digest = hashlib.sha256(other.read_bytes()).hexdigest()
+        decision.update(default="open", image_sha256=digest)
+        approval.write_text(json.dumps(decision))
+        with self.assertRaisesRegex(tripo.TripoError, "approval"):
+            tripo.submit(self.job, digest)
         self.web.assert_not_called()
         self.assertFalse(self.jobfile.exists())
 

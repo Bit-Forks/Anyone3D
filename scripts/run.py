@@ -28,21 +28,21 @@ def find_blender():
 
 def compare(out):
     metrics = json.loads((out/'metrics.json').read_bytes())
-    mode = '本地粗模 · 侧后方为估算' if metrics['mode']=='approximate' else '扫描件拟合'
-    rows = ''.join(f'<article><h2>{name}</h2><div><img alt="参考" src="../references/{key}.png">'
-                   f'<img alt="渲染" src="{key}.png"></div></article>'
-                   for key, name in [('smile','微笑'), ('closed','闭嘴'), ('open','张口')])
+    mode = 'Local approximation · estimated profile and back' if metrics['mode']=='approximate' else 'Fitted scan'
+    rows = ''.join(f'<article><h2>{name}</h2><div><img alt="Reference" src="../references/{key}.png">'
+                   f'<img alt="Blender render" src="{key}.png"></div></article>'
+                   for key, name in [('smile','Smile'), ('closed','Closed mouth'), ('open','Open mouth')])
     info = escape(json.dumps(metrics, indent=2, ensure_ascii=False))
     (out/'compare.html').write_text(f"""<!doctype html>
-<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>头模验收</title><style>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blender head review</title><style>
 body{{font:16px/1.5 system-ui;background:#eeeee9;color:#282a28;margin:auto;padding:3vw;max-width:1250px}}
 h1,h2{{font-weight:560}}h2{{margin:2em 0 .5em}}div{{display:grid;grid-template-columns:1fr 1fr;gap:1vw}}
 img{{background:white;width:100%;object-fit:contain}}pre{{overflow:auto}}
-</style><h1>头模验收 / {mode}</h1>
-<p>左边为参考图，右边为同一头模的 Blender 渲染。对照瞳距、鼻翼、唇缘、下巴和发际线。</p>
-{rows}<h2>斜侧与侧面</h2><div><img src="turn.png" alt="35 度"><img src="profile.png" alt="90 度"></div>
-<details><summary>拟合与几何检查</summary><pre>{info}</pre></details></html>""", encoding='utf-8')
+</style><h1>Blender head review / {mode}</h1>
+<p>Compare the reference on the left with the render on the right. Check eye spacing, nostrils, lip edges, chin and hairline.</p>
+{rows}<h2>Three-quarter view and profile</h2><div><img src="turn.png" alt="35° view"><img src="profile.png" alt="90° profile"></div>
+<details><summary>Fit and geometry checks</summary><pre>{info}</pre></details></html>""", encoding='utf-8')
 
 
 def main():

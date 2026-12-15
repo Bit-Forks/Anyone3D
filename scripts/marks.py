@@ -40,11 +40,11 @@ def main():
                       f'<image href="{src}" width="{w}" height="{h}"/>'
                       f'<g fill="none" stroke-width="{r/2}">{"".join(dots)}</g></svg></section>')
     dest = job/'landmarks.html'
-    dest.write_text("""<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>标点核对</title><style>body{background:#171b20;color:#fff;font:16px system-ui;margin:3vw}
+    dest.write_text("""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Check facial landmarks</title><style>body{background:#171b20;color:#fff;font:16px system-ui;margin:3vw}
 main{display:grid;gap:2vw;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr))}
 svg{display:block;width:100%}svg:hover g{opacity:.3}h2{font-size:16px}</style>
-<p>青色为瞳孔、鼻尖和下巴，黄色为唇线，紫色为上下唇内缘。移入画面可淡化标记。</p>
+<p>Cyan marks the pupils, nose tip and chin. Yellow traces the lips. Magenta marks the inner lip edges. Hover to fade the marks.</p>
 <main>""" + ''.join(panels) + '</main></html>', encoding='utf-8')
     print(dest.absolute())
 
