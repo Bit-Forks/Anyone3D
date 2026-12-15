@@ -16,7 +16,7 @@ Sam’s demo includes extra custom expressions. The public skill builds a closed
 
 ## How it works
 
-![Sam workflow from the source portrait to three expressions, the optional Tripo mesh, facial landmarks, mouth geometry and five Blender renders](media/workflow-en.webp)
+![OpenAI’s GPT Image turns Sam’s portrait into three expressions for review. The approved neutral image guides an optional Tripo mesh. Blender fits the face, rigs the mouth and renders five views.](media/workflow-en.webp)
 
 1. **Generate the sheet with GPT Image.** The agent attaches the portrait to the [expression prompt](references/prompt.md) and asks GPT Image for one 3:1 sheet on white. The head stays front-facing at the same scale, with matching hair, gaze and lighting. Only the expression changes. The agent splits Sam’s 2172 × 724 sheet into three 724 × 724 images, ordered smile, closed mouth and open mouth. It shows you all three and waits for approval. A revised sheet needs a fresh review.
 2. **Choose the starting mesh.** The closed-mouth image sets the resting pose. For this example we reused Sam’s existing textured Tripo GLB. The gray view shows the same mesh with its textures hidden. You can also supply your own GLB, [request a Tripo model](references/tripo.md) with separate upload and billing consent, or build a local approximation.

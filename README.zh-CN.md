@@ -16,7 +16,7 @@
 
 ## 从一张照片到 Blender 头模
 
-![Sam 制作流程，从原始照片、白底三联图、可选的 Tripo 初模，到五官标点、口腔建模和五张 Blender 验收图](media/workflow-zh.webp)
+![OpenAI 的 GPT Image 根据 Sam 原照生成三联图。审核后可选用 Tripo 从闭嘴图生成初模，再用 Blender 拟合五官、制作口腔和表情，输出五张验收图。](media/workflow-zh.webp)
 
 1. **用 GPT Image 生成三联图。** Agent 把原照作为参考图，连同[指定提示词](references/prompt.md)一起交给 GPT Image，生成一张 3:1 的白底正面图。三个头部的大小、发型、视线和光照保持一致，只改变表情。接着，Agent 把 Sam 的 2172 × 724 像素三联图从左到右切成微笑、闭嘴、张口三张图，每张 724 × 724 像素，逐张展示给你。三张都确认后才进入下一步，换图需要重新审核。
 2. **用闭嘴图确定初模。** 中间这张决定头模放松时的样子。Sam 示例复用了已有的 Tripo GLB，图中的白模和带纹理的头模是同一个网格。你也可以自备 GLB、单独确认上传及可能产生的费用后[使用 Tripo](references/tripo.md)，或先在本地生成粗模。
