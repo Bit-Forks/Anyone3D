@@ -1,0 +1,4 @@
+interface:
+  display_name: "Image to Blender Head"
+  short_description: "从人脸参考图制作可审核的表情三联图和可编辑的 Blender 三维头模"
+  default_prompt: "使用 $image-to-blender-head 把这张人脸参考图制作成可编辑表情的 Blender 头模，先给我审核三联图。"
