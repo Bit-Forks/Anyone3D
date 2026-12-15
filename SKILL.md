@@ -1,9 +1,9 @@
 ---
-name: image-to-blender-head
+name: anyone3d
 description: "Turn a face image into a reviewable smile, closed-mouth and open-mouth sheet, then build an editable Blender head with shape keys. Use for portrait-to-3D, Blender facial expression rigs, Sam-style Tripo head fitting, 人脸转三维头模、表情三联图、带口腔的 Blender 头模。"
 ---
 
-# Image to Blender Head
+# Anyone3D
 
 用用户提供的单人脸图做可编辑的三维头模。每个角色单独建任务目录。以下命令从技能安装目录运行，`JOB` 代表项目工作区内的绝对路径。用实际路径替换命令中的大写参数，路径带空格时加引号。对话使用用户的语言。
 

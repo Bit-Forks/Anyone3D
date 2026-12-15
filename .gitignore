@@ -18,6 +18,8 @@ outputs/
 *.webp
 *.tif*
 *.mp4
+!/media/sam-360.mp4
+!/media/sam-360.webp
 *.exr
 *.hdr
 *.zip
