@@ -12,7 +12,15 @@
 
 **Sam · 360° 表情演示** · [原始 MP4 · 5 秒 · 1728 × 972 · 48 fps](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4) · [Sam 制作记录（英文）](examples/sam/README.md) · [安装](#安装)
 
-视频里的 Sam 还带有单独制作的表情。公开版技能以闭嘴为基形，提供 `smile` 和 `jawOpen` 两个滑杆。在 Blender 的「物体数据属性 → 形态键」中，把两者分别设为 `0.4` 和 `0.2`，就能看到微微张嘴的笑容。
+## 下载 Sam 演示工程
+
+**[下载 Sam_360_Blender_UI_White.blend · 243 MB](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v1/Sam_360_Blender_UI_White.blend)** · [版本说明和 SHA-256 校验值](https://github.com/CharlieDreemur/Anyone3D/releases/tag/sam-showcase-v1)
+
+[![点击下载截图中的 Sam Blender 工程，包含右侧五个表情滑杆和下方的 240 帧时间轴](media/sam-blender-preview.png)](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v1/Sam_360_Blender_UI_White.blend)
+
+用 Blender 打开文件，按**空格键**播放 360° 展示。选中 `Sam | Face`，在 **修改器 → Sam | Expressions** 中调节微笑、张口、眨眼、皱眉和悲伤五种表情。拖到第 55 帧可以看张口，第 75 帧可以看眨眼。
+
+这份定制工程无需安装 Skill 或另下贴图，已在 Blender 5.2.5 LTS 中验证。
 
 ## 从一张照片到 Blender 头模
 
@@ -22,7 +30,7 @@
 2. **用闭嘴图确定初模。** 中间这张决定头模放松时的样子。[Tripo](references/tripo.md) 是可选项。如果你从一张照片开始，**为了获得更好的建模效果，我们强烈推荐使用 Tripo**。上传和可能产生的费用需要另行确认。你也可以自备 GLB，或先在本地生成粗模。Sam 示例复用了已有的 Tripo GLB，图中的白模和带纹理的头模是同一个网格。
 3. **在 Blender 中拟合五官、制作表情。** Agent 在参考图和初模上[标出眼睛、鼻尖、唇线和下巴](examples/sam/points.json)。Blender 对齐网格，沿唇缝分开上下唇，再建立牙齿、牙龈和舌头。每轮都用三张正面图核对表情，再看 35° 斜侧和 90° 正侧的轮廓，按差异继续修形。
 
-打开 `Head.blend` 就能调节表情。[Sam 示例](examples/sam/README.md)重新打开文件后，复测了 `smile` 和 `jawOpen` 的七种组合，均未检测到三角面翻转。
+Skill 生成的 `Head.blend` 在「物体数据属性 → 形态键」里提供两个滑杆。把 `smile` 和 `jawOpen` 分别设为 `0.4` 和 `0.2`，就能看到微微张嘴的笑容。[Sam 示例](examples/sam/README.md)重新打开该文件后，复测了两个滑杆的七种组合，均未检测到三角面翻转。
 
 ## 安装
 

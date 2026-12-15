@@ -20,6 +20,7 @@ outputs/
 *.mp4
 !/media/sam-360.mp4
 !/media/sam-360.webp
+!/media/sam-blender-preview.png
 !/media/workflow-en.webp
 !/media/workflow-zh.webp
 *.exr

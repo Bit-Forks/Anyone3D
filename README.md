@@ -12,7 +12,15 @@ I built a pipeline with **GPT-6.3 Astra + Blender** to turn a single portrait in
 
 **Sam · 360° expression demo** · [Original MP4 · 5 s · 1728 × 972 · 48 fps](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4) · [Sam’s build notes](examples/sam/README.md) · [Install](#install)
 
-Sam’s demo includes extra custom expressions. The public skill builds a closed-mouth base with two sliders, `smile` and `jawOpen`. In Blender, open **Object Data Properties → Shape Keys** and set them to `0.4` and `0.2` for a slightly open smile.
+## Download the Sam scene
+
+**[Download Sam_360_Blender_UI_White.blend · 243 MB](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v1/Sam_360_Blender_UI_White.blend)** · [Release notes and SHA-256](https://github.com/CharlieDreemur/Anyone3D/releases/tag/sam-showcase-v1)
+
+[![Download the Sam Blender scene shown here with five expression sliders and a 240-frame timeline](media/sam-blender-preview.png)](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v1/Sam_360_Blender_UI_White.blend)
+
+Open the file in Blender and press **Space** to play the 360° turntable. Select `Sam | Face` and open **Modifiers → Sam | Expressions** to adjust **Smile**, **Open**, **Blink**, **Frown** and **Sad**. Try frame 55 for the open mouth or 75 for a blink.
+
+This custom scene runs without installing the skill or downloading separate textures. Tested in Blender 5.2.5 LTS.
 
 ## How it works
 
@@ -22,7 +30,7 @@ Sam’s demo includes extra custom expressions. The public skill builds a closed
 2. **Choose the starting mesh.** The closed-mouth image sets the resting pose. [Tripo](references/tripo.md) is optional, but **we strongly recommend it for better results** if you’re starting from a photo. Uploads and possible charges require separate approval. You can also supply your own GLB or build a local approximation. For Sam we reused a textured Tripo GLB. The gray view shows the same mesh with its textures hidden.
 3. **Fit and rig the head.** The agent [marks the eyes, nose, lips and chin](examples/sam/points.json) on the reference images and the scan. Blender aligns the mesh, separates the lips and builds the teeth, gums and tongue. The agent compares each pass against the three expressions and checks the silhouette at 35° and 90° before refining the fit.
 
-Open `Head.blend` to try the controls. For the [Sam example](examples/sam/README.md), we reopened the saved file and tested seven combinations of `smile` and `jawOpen`. No triangles flipped in any of those poses.
+The skill generates `Head.blend` with two sliders under **Object Data Properties → Shape Keys**. Set `smile` to `0.4` and `jawOpen` to `0.2` for a slightly open smile. For the [Sam example](examples/sam/README.md), we reopened this file and tested seven combinations. No triangles flipped in any of those poses.
 
 ## Install
 

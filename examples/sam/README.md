@@ -63,4 +63,4 @@ Compare the three expressions and the 35° and 90° views in `JOB/v01/compare.ht
 | Final head mesh | 256,596 vertices and 518,543 triangles |
 | Reopened file | 6 packed images, zero flipped triangles across 7 tested poses |
 
-These measurements describe this replay. The [showcase video](../../README.md) includes additional custom expressions. The public workflow produces a closed-mouth base with editable `smile` and `jawOpen` shape keys.
+These measurements describe the skill’s `Head.blend` with editable `smile` and `jawOpen` shape keys. To explore the five custom controls in the [showcase video](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4), [download the Sam demo scene · 243 MB](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v1/Sam_360_Blender_UI_White.blend) or [preview it in Blender](../../README.md#download-the-sam-scene).
