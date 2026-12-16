@@ -8,19 +8,26 @@ I built a pipeline with **GPT-6.3 Astra + Blender** to turn a single portrait in
 
 **Real geometry. Editable shape keys. Continuous facial expressions.** Once the head is built, you can pose and render it entirely inside Blender.
 
-[![Sam’s 3D head turning through 360° in Blender, smiling and opening his mouth against a white background](media/sam-360.webp)](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4)
+[![Sam V2 turning through 360° with five expression values shown alongside the Blender render](media/sam-360.webp)](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4)
 
-**Sam · 360° expression demo** · [Original MP4 · 5 s · 1728 × 972 · 48 fps](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4) · [Sam’s build notes](examples/sam/README.md) · [Install](#install)
+**Sam V2 · 360° expression demo** · [MP4 · 5 s · 1728 × 972 · 48 fps](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4) · [Sam’s build notes](examples/sam/README.md) · [Install](#install)
 
 ## Download the Sam scene
 
-**[Download Sam_360_Blender_UI_White.blend · 243 MB](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v1/Sam_360_Blender_UI_White.blend)** · [Release notes and SHA-256](https://github.com/CharlieDreemur/Anyone3D/releases/tag/sam-showcase-v1)
+**[Blender 4.5 LTS · 237 MB](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v2/Sam_360_ThreeView_v2_LTS45.blend)** · **[Blender 5.2 LTS · 233 MB](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v2/Sam_360_ThreeView_v2.blend)** · [V2 release notes and SHA-256](https://github.com/CharlieDreemur/Anyone3D/releases/tag/sam-showcase-v2)
 
-[![Download the Sam Blender scene shown here with five expression sliders and a 240-frame timeline](media/sam-blender-preview.png)](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v1/Sam_360_Blender_UI_White.blend)
+Choose the file for your Blender version. Both include the same 240-frame animation and work without installing the skill or downloading textures. We tested them in Blender 4.5.13 and 5.2.5.
 
-Open the file in Blender and press **Space** to play the 360° turntable. Select `Sam | Face` and open **Modifiers → Sam | Expressions** to adjust **Smile**, **Open**, **Blink**, **Frown** and **Sad**. Try frame 55 for the open mouth or 75 for a blink.
+[![Sam V2 from the front, at 33° and in profile. Click to download the Blender 4.5 LTS scene.](media/sam-v2-views.png)](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v2/Sam_360_ThreeView_v2_LTS45.blend)
 
-This custom scene runs without installing the skill or downloading separate textures. Tested in Blender 5.2.5 LTS.
+The scene opens at frame **29** with the mouth closed. Go to frame **1** and press **Space** to play from the start. Select `Sam | Face` and open **Modifiers → Sam | Expressions** to adjust **Smile**, **Open**, **Blink**, **Frown** and **Sad**.
+
+<details>
+<summary>See the expression controls in Blender</summary>
+
+![Sam V2 at frame 1 with five expression sliders and the animation timeline](media/sam-blender-preview.png)
+
+</details>
 
 ## How it works
 

@@ -63,4 +63,10 @@ Compare the three expressions and the 35° and 90° views in `JOB/v01/compare.ht
 | Final head mesh | 256,596 vertices and 518,543 triangles |
 | Reopened file | 6 packed images, zero flipped triangles across 7 tested poses |
 
-These measurements describe the skill’s `Head.blend` with editable `smile` and `jawOpen` shape keys. To explore the five custom controls in the [showcase video](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4), [download the Sam demo scene · 243 MB](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v1/Sam_360_Blender_UI_White.blend) or [preview it in Blender](../../README.md#download-the-sam-scene).
+These measurements describe the skill’s `Head.blend` with editable `smile` and `jawOpen` shape keys.
+
+## Sam V2 showcase
+
+The [360° demo](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4) uses a custom scene refined against front, three-quarter and profile references. The five controls drive 23 animation channels. We checked all 240 frames of the control curves and compared the evaluated mesh and vertex colors at 12 frames across both Blender versions.
+
+Download [Sam V2 for Blender 4.5 LTS · 237 MB](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v2/Sam_360_ThreeView_v2_LTS45.blend) or [Sam V2 for Blender 5.2 LTS · 233 MB](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v2/Sam_360_ThreeView_v2.blend). The [three-view preview and controls](../../README.md#download-the-sam-scene) show the same rig.

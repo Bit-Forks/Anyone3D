@@ -8,19 +8,26 @@
 
 **真实几何。可编辑的形态键。连续可调的表情。** 成品的表情调节和渲染都在 Blender 内完成。
 
-[![Sam 的 Blender 头模在白底下旋转 360°，展示微笑、张口和其他表情](media/sam-360.webp)](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4)
+[![Sam V2 在白底下旋转 360°，右侧同步显示五个表情的数值](media/sam-360.webp)](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4)
 
-**Sam · 360° 表情演示** · [原始 MP4 · 5 秒 · 1728 × 972 · 48 fps](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4) · [Sam 制作记录（英文）](examples/sam/README.md) · [安装](#安装)
+**Sam V2 · 360° 表情演示** · [MP4 · 5 秒 · 1728 × 972 · 48 fps](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4) · [Sam 制作记录（英文）](examples/sam/README.md) · [安装](#安装)
 
 ## 下载 Sam 演示工程
 
-**[下载 Sam_360_Blender_UI_White.blend · 243 MB](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v1/Sam_360_Blender_UI_White.blend)** · [版本说明和 SHA-256 校验值](https://github.com/CharlieDreemur/Anyone3D/releases/tag/sam-showcase-v1)
+**[Blender 4.5 LTS 版 · 237 MB](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v2/Sam_360_ThreeView_v2_LTS45.blend)** · **[Blender 5.2 LTS 版 · 233 MB](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v2/Sam_360_ThreeView_v2.blend)** · [V2 版本说明和 SHA-256 校验值](https://github.com/CharlieDreemur/Anyone3D/releases/tag/sam-showcase-v2)
 
-[![点击下载截图中的 Sam Blender 工程，包含右侧五个表情滑杆和下方的 240 帧时间轴](media/sam-blender-preview.png)](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v1/Sam_360_Blender_UI_White.blend)
+按你的 Blender 版本下载一份即可。两版都包含相同的 240 帧动画，无需安装 Skill 或另下贴图，已分别在 Blender 4.5.13 和 5.2.5 中验证。
 
-用 Blender 打开文件，按**空格键**播放 360° 展示。选中 `Sam | Face`，在 **修改器 → Sam | Expressions** 中调节微笑、张口、眨眼、皱眉和悲伤五种表情。拖到第 55 帧可以看张口，第 75 帧可以看眨眼。
+[![Sam V2 正面、33° 斜侧和正侧渲染，点击下载 Blender 4.5 LTS 工程](media/sam-v2-views.png)](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v2/Sam_360_ThreeView_v2_LTS45.blend)
 
-这份定制工程无需安装 Skill 或另下贴图，已在 Blender 5.2.5 LTS 中验证。
+工程打开时停在第 **29** 帧，嘴巴自然闭合。回到第 **1** 帧按空格键即可从头播放。选中 `Sam | Face`，在 **修改器 → Sam | Expressions** 中调节微笑、张口、眨眼、皱眉和悲伤。
+
+<details>
+<summary>查看 Blender 内的表情控件</summary>
+
+![Sam V2 第 1 帧，右侧是五个表情滑杆，下方是动画时间轴](media/sam-blender-preview.png)
+
+</details>
 
 ## 从一张照片到 Blender 头模
 
