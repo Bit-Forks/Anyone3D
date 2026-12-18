@@ -33,7 +33,7 @@ The script uses the Tripo V3 [file upload](https://developers.tripo3d.ai/en/docs
 
 ## Resume a task
 
-- Each job directory allows one API submission attempt. Preserve `JOB/tripo.json`. It records the image digest, phase and task ID without saving the upload token, API key or signed download URL.
+- Each job directory allows one API submission attempt across providers. Preserve `JOB/mesh-attempt` and `JOB/tripo.json`. The latter records the image digest, phase and task ID without saving the upload token, API key or signed download URL.
 - `fetch` uses GET to [check the same task](https://developers.tripo3d.ai/en/docs/task-query) and download the result. After a polling timeout or interrupted download, repeat `fetch`. Back up results promptly because download links can expire.
 - If the submission response was lost and the phase is `submitting` without a task ID, match the image and task in Tripo history. Only after confirming the match, run `python scripts/tripo.py fetch JOB --task-id TASK_ID`. If the match is uncertain, stop without resubmitting.
 - The `uploading` phase means the generation request has not yet been sent. If the task fails, expires or is canceled, preserve the record, explain what happened and ask before starting a new task.

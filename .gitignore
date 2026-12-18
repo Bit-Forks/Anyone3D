@@ -31,6 +31,8 @@ outputs/
 .DS_Store
 *.token
 tripo.json
+meshy.json
+mesh-attempt
 approval.json
 review.html
 review.json

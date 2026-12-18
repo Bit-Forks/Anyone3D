@@ -22,10 +22,11 @@ When resuming a job, use `python scripts/sheet.py verify JOB`. If approval is mi
 The middle image, `JOB/references/closed.png`, is the only default. If the user is starting from a photo without a suitable GLB, tell them in their language, **“Tripo is optional, but we strongly recommend it for better results.”** Offer the local approximation as well and respect their choice.
 
 - **Existing GLB.** Use the supplied static, textured, closed-mouth head. Preserve its original textures.
-- **Optional Tripo.** Follow [Tripo](references/tripo.md). Run `python scripts/tripo.py plan JOB` offline. Obtain separate explicit consent to send the approved closed-mouth image and incur any charges before submission. Send only that PNG. Do not send the portrait, sheet or other expressions. Reuse a submitted task when resuming.
-- **Local approximation.** If there is no GLB and the user chooses to skip Tripo, explain the estimated depth, ears, hair and back of the head. Skip mesh inspection and add `--local` to every build.
+- **Optional Tripo.** Follow [Tripo](references/tripo.md). Run `python scripts/tripo.py plan JOB` offline. Obtain separate explicit consent to send the approved closed-mouth image to Tripo and incur any charges before submission. Send only that PNG. Do not send the portrait, sheet or other expressions. Reuse a submitted task when resuming.
+- **Optional Meshy.** If the user chooses Meshy, follow [Meshy](references/meshy.md). Run `python scripts/meshy.py plan JOB` offline, then obtain separate explicit consent to send that PNG to Meshy and incur charges. Tripo consent is not Meshy consent. Use the user's own `MESHY_API_KEY`. Do not switch API providers or resubmit in the same job; resume the existing task.
+- **Local approximation.** If there is no GLB and the user chooses to skip cloud generation, explain the estimated depth, ears, hair and back of the head. Skip mesh inspection and add `--local` to every build.
 
-For either GLB route run `python scripts/run.py inspect JOB --mesh MODEL.glb`. Examine `JOB/scan.png` for orientation and touching lips. Correct the mesh or orientation before fitting. For a dense single-mesh Tripo scan, optionally run `npm ci --ignore-scripts` and add `--reduce 520000` to the inspection command.
+For any GLB route run `python scripts/run.py inspect JOB --mesh MODEL.glb`. Examine `JOB/scan.png` for orientation and touching lips. Correct the mesh or orientation before fitting. For a dense single-mesh Tripo scan, optionally run `npm ci --ignore-scripts` and add `--reduce 520000` to the inspection command.
 
 ## 3. Fit, refine and verify the Blender head
 
