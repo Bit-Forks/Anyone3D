@@ -1,30 +1,20 @@
 """Optional Tripo V3 adapter. Plan offline, submit once with consent, resume by task ID."""
 import argparse
 from contextlib import closing
-import hashlib
 import http.client
 import json
 import os
 from pathlib import Path
-import re
 import secrets
-import struct
-import tempfile
 import time
-from urllib.parse import urlsplit
 
-from sheet import require_approval
+from head_mesh import MeshError as TripoError
+from head_mesh import approved, download, reserve, save, task_id as checked_task_id
 
 
 API = "openapi.tripo3d.ai"
 MODEL = "v3.1-20260211"
-MAX_IMAGE = 20_000_000
-MAX_GLB = 1024**3
 MAX_REPLY = 1024**2
-
-
-class TripoError(Exception):
-    """Messages safe to print without echoing credentials or signed URLs."""
 
 
 def _key():
@@ -50,34 +40,8 @@ def _request(path, payload=None, content_type="application/json", timeout=60):
     return reply["data"]
 
 
-def _approved(job):
-    try:
-        path = require_approval(job)
-    except ValueError as exc:
-        raise TripoError("Missing or stale approval. Review the current three expressions first.") from exc
-    if path.stat().st_size > MAX_IMAGE:
-        raise TripoError("Default PNG exceeds 20 MB. Prepare a smaller version and request review.")
-    data = path.read_bytes()
-    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
-        raise TripoError("Expected a PNG from the sheet workflow.")
-    return path.name, data, hashlib.sha256(data).hexdigest()
-
-
-def _task_id(value):
-    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", value):
-        raise TripoError("Missing or invalid Tripo task ID.")
-    return value
-
-
-def _save(path, record):
-    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
-        staged = Path(tmp) / "state.json"
-        staged.write_text(json.dumps(record) + "\n", encoding="utf-8")
-        staged.replace(path)
-
-
 def submit(job, consent):
-    name, png, digest = _approved(job)
+    name, png, digest = approved(job)
     if consent != digest:
         raise TripoError("Consent does not match the current default image. Review plan again.")
     if (job / "initial.glb").exists():
@@ -85,12 +49,7 @@ def submit(job, consent):
     _key()
     state = job / "tripo.json"
     record = {"image": name, "sha256": digest, "model": MODEL, "phase": "uploading"}
-    # Reserve before either request, including across parallel invocations.
-    try:
-        with state.open("x", encoding="utf-8") as stream:
-            json.dump(record, stream)
-    except FileExistsError:
-        raise TripoError("This job already has a Tripo attempt. Use fetch or check Tripo history.") from None
+    reserve(state, record)
 
     boundary = secrets.token_hex(24)
     payload = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; '
@@ -105,69 +64,15 @@ def submit(job, consent):
                "enable_image_autofix": False}
     # If the connection drops after the server accepted our POST, never resubmit.
     record["phase"] = "submitting"
-    _save(state, record)
+    save(state, record)
     created = _request("generation/image-to-model", json.dumps(options).encode())
-    record.update(phase="submitted", task_id=_task_id(created.get("task_id")))
-    _save(state, record)
+    record.update(phase="submitted", task_id=checked_task_id(created.get("task_id"), "Tripo"))
+    save(state, record)
     return record["task_id"]
 
 
-def _validate_glb(path):
-    """Reject truncated responses, HTML and models with external file references."""
-    size = path.stat().st_size
-    with path.open("rb") as stream:
-        if size < 28 or stream.read(12) != struct.pack("<4sII", b"glTF", 2, size):
-            raise TripoError("Expected a complete GLB 2.0 file.")
-        count, kind = struct.unpack("<I4s", stream.read(8))
-        if kind != b"JSON" or count % 4 or count > min(size - 28, 32 * 1024**2):
-            raise TripoError("Invalid GLB JSON chunk.")
-        doc = json.loads(stream.read(count))
-        if not isinstance(doc, dict) or not doc.get("meshes") or not doc.get("buffers"):
-            raise TripoError("GLB has no mesh or buffers.")
-        for key in ("buffers", "images"):
-            for item in doc.get(key, []):
-                if not isinstance(item, dict) or "uri" in item:
-                    raise TripoError("Expected a self-contained GLB with embedded buffers and textures.")
-        length, kind = struct.unpack("<I4s", stream.read(8))
-        if kind != b"BIN\0" or length % 4 or not length or stream.tell() + length != size:
-            raise TripoError("Invalid GLB binary chunk.")
-
-
-def _download(url, job):
-    if not isinstance(url, str):
-        raise TripoError("The completed task returned no model URL.")
-    link = urlsplit(url)
-    host = link.hostname or ""
-    if (link.scheme != "https" or link.username is not None or link.port not in (None, 443)
-            or not re.fullmatch(r"[A-Za-z0-9.-]+", host)
-            or not host.endswith((".tripo3d.ai", ".amazonaws.com", ".cloudfront.net", ".aliyuncs.com"))):
-        raise TripoError("Unrecognized download host. Check the task and download manually.")
-    dest = job / "initial.glb"
-    with tempfile.TemporaryDirectory(dir=job) as tmp:
-        staged = Path(tmp) / "download.glb"
-        # A presigned download never receives the API credential, even on the same domain.
-        with closing(http.client.HTTPSConnection(host, timeout=90)) as conn:
-            conn.request("GET", link.path + ("?" + link.query if link.query else ""))
-            response = conn.getresponse()
-            if response.status != 200:
-                raise TripoError(f"Download failed (HTTP {response.status}). Use fetch for a fresh URL.")
-            with staged.open("xb") as out:
-                while chunk := response.read(1024**2):
-                    if out.tell() + len(chunk) > MAX_GLB:
-                        raise TripoError("Download exceeds the 1 GiB local safety limit.")
-                    out.write(chunk)
-        _validate_glb(staged)
-        # Both operations are atomic and refuse to overwrite a concurrent result.
-        # Windows rename already has that behavior and works without hard-link rights.
-        if os.name == "nt":
-            staged.rename(dest)
-        else:
-            os.link(staged, dest)
-    return dest
-
-
 def fetch(job, timeout=900, task_id=None):
-    name, _, digest = _approved(job)
+    name, _, digest = approved(job)
     state = job / "tripo.json"
     if not state.is_file():
         raise TripoError("No Tripo submission record for this job.")
@@ -178,7 +83,7 @@ def fetch(job, timeout=900, task_id=None):
         raise TripoError("The existing initial.glb will not be overwritten.")
     if task_id and (record.get("phase") != "submitting" or record.get("task_id")):
         raise TripoError("Manual task ID recovery is only for a lost submit response.")
-    current = _task_id(task_id or record.get("task_id"))
+    current = checked_task_id(task_id or record.get("task_id"), "Tripo")
     end = time.monotonic() + timeout
     while time.monotonic() < end:
         info = _request("tasks/" + current, timeout=min(30, max(1, end - time.monotonic())))
@@ -186,14 +91,15 @@ def fetch(job, timeout=900, task_id=None):
             raise TripoError("Mismatched task ID or type.")
         if task_id:
             record.update(task_id=current, phase="submitted")
-            _save(state, record)
+            save(state, record)
             task_id = None
         status = info.get("status")
         if info.get("files_expired") or status in ("failed", "cancelled", "expired", "banned"):
             raise TripoError("Tripo task failed, was cancelled or expired. Check the existing task.")
         if status == "success":
             output = info.get("output") or {}
-            return _download(output.get("model_url"), job)
+            return download(output.get("model_url"), job, lambda host: host.endswith(
+                (".tripo3d.ai", ".amazonaws.com", ".cloudfront.net", ".aliyuncs.com")))
         time.sleep(max(0, min(5, end - time.monotonic())))
     raise TripoError("Polling timed out. Run fetch again to resume the same task.")
 
@@ -212,7 +118,7 @@ def main(argv=None):
     args = cli.parse_args(argv)
     try:
         if args.action == "plan":
-            name, png, digest = _approved(args.job)
+            name, png, digest = approved(args.job)
             print(f"Tripo {MODEL} | {name} | {len(png)} bytes | SHA-256 {digest}")
             print("Offline plan only. Uploading this face to Tripo and creating a model may incur fees.")
         elif args.action == "submit":
